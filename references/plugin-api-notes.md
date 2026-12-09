@@ -11,6 +11,7 @@
 - 编辑或切换实例内被隐藏的层时，脚本顶部设 `figma.skipInvisibleInstanceChildren = false`，否则 `findOne/findAll/children` 会跳过 `visible=false` 的层，表现为查不到。
 - **双 MCP 兼容与稳定分工**：`figma.createAutoLayout()` 仅官方 `use_figma` 支持，Console（`figma_execute`）会报错，建自动布局统一用 `figma.createFrame()` + `layoutMode`；远程 `importComponentByKeyAsync` / `importStyleByKeyAsync` / `importVariableByKeyAsync` 在 Console 易超时，应固定走官方 `use_figma`，Console 只做本机字体恢复与原生截图。
 - **循环内切组件防 ID 失效**：在 `findAll` / `findAllWithCriteria` 循环中调用 `swapComponent` 或 `setProperties` 会使同批后续嵌套子节点 ID 失效；改为直接遍历 `.children`、单次命中即 `break`，或变更后重新定位。
+- **绝对禁止 `detachInstance()`**：任何脚本中一律禁止调用 `detachInstance()`。需要调整实例结构时，优先切变体、改 `componentProperties`、填 `Slot` 或回源改母组件；跨文件遇到未发布本地母组件（`importComponentByKeyAsync` 报 `not found`）时，用 Figma 原生复制粘贴随源画板一起搬入，禁止改用 `createFrame()` 照抄重画。
 
 ## 字体
 
@@ -284,6 +285,34 @@ for (const n of allVis) {
 }
 
 return audit;
+```
+
+### 源稿 vs 目标稿实例保真对账
+
+基于旧稿/源画板改稿后，运行以下只读对账（源画板在跨文件时先读源稿的 `sourceInstances` 清单再对比目标画板），检查源稿中原本是 `INSTANCE` 的模块是否在目标画板中消失或退化为同名 `FRAME`：
+
+```js
+// 统计某画板顶层及非嵌套实例的 mainComponent 名称与数量
+const collectInstances = async (frameId) => {
+  const root = await figma.getNodeByIdAsync(frameId);
+  const instMap = new Map();
+  const frameNames = new Set();
+  const walk = async (n) => {
+    if ('visible' in n && !n.visible) return;
+    if (n.type === 'INSTANCE') {
+      const m = await n.getMainComponentAsync();
+      const key = m?.name || n.name;
+      instMap.set(key, (instMap.get(key) || 0) + 1);
+      return; // 不展开实例内部，只统计业务层挂载的实例
+    }
+    if (n.type === 'FRAME') frameNames.add(n.name);
+    if ('children' in n) for (const c of n.children) await walk(c);
+  };
+  await walk(root);
+  return { instances: Object.fromEntries(instMap), frameNames: [...frameNames] };
+};
+// 比对：若源稿有的实例在目标稿数量减少，且目标稿出现同名或相近 FRAME，即判定疑似解组/手画替代
+return await collectInstances(TARGET_ID);
 ```
 
 ## 截图与验收
