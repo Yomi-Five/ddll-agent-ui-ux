@@ -411,6 +411,7 @@ ddll-agent-ui-ux/
     ├── component-spec-rules.md
     ├── official-component-reproduction.md
     ├── restoration-migration.md
+    ├── final-design-return.md
     ├── live-alignment-verification.md
     ├── design-error-prevention.md
     ├── design-reviewer.md
@@ -442,7 +443,8 @@ ddll-agent-ui-ux/
 | [tables-filters.md](references/tables-filters.md) | 筛选 label、布局、尾部操作与控件装配 |
 | [component-spec-rules.md](references/component-spec-rules.md) | 母组件、属性、变体、状态、展示格子、图标来源与一致性及补库 |
 | [official-component-reproduction.md](references/official-component-reproduction.md) | 对照官方 live／源码复刻组件并核验来源 |
-| [restoration-migration.md](references/restoration-migration.md) | 还原、跨文件迁移、定稿回迁和依赖保护 |
+| [restoration-migration.md](references/restoration-migration.md) | 还原、跨文件复制、源稿标签和依赖保护 |
+| [final-design-return.md](references/final-design-return.md) | 定稿回迁、补迁与核查：默认盘点整份需求，逐项映射、原位更新、查漏查重及完成登记 |
 | [live-alignment-verification.md](references/live-alignment-verification.md) | 与线上或指定现行界面对齐，区分观察与验证 |
 | [design-error-prevention.md](references/design-error-prevention.md) | 按修改操作防漏、用户纠错与同因覆盖 |
 | [design-reviewer.md](references/design-reviewer.md) | 对同一版稿件合并核对内容、视觉和结构 |

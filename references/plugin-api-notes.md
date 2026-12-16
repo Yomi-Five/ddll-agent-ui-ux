@@ -164,6 +164,7 @@ const CONTROL_NAME_RE = /(按钮|Button|标签|Tag|徽标|Badge|输入框|Input|
 // 只遍历祖先全部可见的节点，避免隐藏容器下的子节点触发误报；同时捕获非实例隐藏垃圾层
 const allVis = [];
 const walk = (node, inComponentDef = false) => {
+  if (typeof node.name === 'string' && node.name.startsWith('[未迁移]')) return; // 画板外流程辅助标签豁免业务 Token 审计
   const isCompDef = inComponentDef || node.type === 'COMPONENT' || node.type === 'COMPONENT_SET';
   if ('visible' in node && !node.visible) {
     // 实例内部子层或母组件定义内受布尔属性控制的可选层不误报，其余非实例隐藏层一律上报
